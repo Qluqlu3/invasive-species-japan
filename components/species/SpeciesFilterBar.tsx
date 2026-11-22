@@ -9,6 +9,7 @@ import {
   NativeSelect,
   Text,
 } from '@chakra-ui/react';
+import type { ReactNode } from 'react';
 import type {
   SetFilter,
   SpeciesListFilters,
@@ -94,6 +95,34 @@ function FilterSelect<T extends string>({
   );
 }
 
+interface QuickFilterButtonProps {
+  active: boolean;
+  colorPalette: 'purple' | 'green' | 'orange';
+  onToggle: () => void;
+  children: ReactNode;
+}
+
+/** クイックフィルタのトグルボタン（有効時は塗りつぶし、無効時は枠線のみ） */
+function QuickFilterButton({
+  active,
+  colorPalette,
+  onToggle,
+  children,
+}: QuickFilterButtonProps) {
+  return (
+    <Button
+      size="xs"
+      rounded="full"
+      variant={active ? 'solid' : 'outline'}
+      colorPalette={colorPalette}
+      aria-pressed={active}
+      onClick={onToggle}
+    >
+      {children}
+    </Button>
+  );
+}
+
 interface Props {
   filters: SpeciesListFilters;
   /** 入力中の検索語（URLへの反映はデバウンスされるため filters.query とは別に持つ） */
@@ -137,35 +166,29 @@ export default function SpeciesFilterBar({
         <Text fontSize="xs" color="gray.600" mr={1}>
           クイックフィルタ:
         </Text>
-        <Button
-          size="xs"
-          rounded="full"
-          variant={hazardousOnly ? 'solid' : 'outline'}
+        <QuickFilterButton
+          active={hazardousOnly}
           colorPalette="purple"
-          onClick={() => onFilterChange('hazardousOnly', !hazardousOnly)}
+          onToggle={() => onFilterChange('hazardousOnly', !hazardousOnly)}
         >
           ☠ 毒のある種だけ
-        </Button>
-        <Button
-          size="xs"
-          rounded="full"
-          variant={photoOnly ? 'solid' : 'outline'}
+        </QuickFilterButton>
+        <QuickFilterButton
+          active={photoOnly}
           colorPalette="green"
-          onClick={() => onFilterChange('photoOnly', !photoOnly)}
+          onToggle={() => onFilterChange('photoOnly', !photoOnly)}
         >
           📷 写真ありのみ
-        </Button>
-        <Button
-          size="xs"
-          rounded="full"
-          variant={conditional === 'no' ? 'solid' : 'outline'}
+        </QuickFilterButton>
+        <QuickFilterButton
+          active={conditional === 'no'}
           colorPalette="orange"
-          onClick={() =>
+          onToggle={() =>
             onFilterChange('conditional', conditional === 'no' ? 'all' : 'no')
           }
         >
           特定外来生物のみ
-        </Button>
+        </QuickFilterButton>
       </Flex>
       <Flex wrap="wrap" gap={3} align="center">
         <Input
