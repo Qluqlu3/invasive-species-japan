@@ -1,8 +1,9 @@
 import { ImageResponse } from 'next/og';
+import { OG_IMAGE_SIZE, OgFrame, OgPill } from '@/components/og/OgLayout';
 import { getAllSpecies, getSpeciesById } from '@/lib/data';
 import { getDesignation } from '@/lib/designation';
 
-export const size = { width: 1200, height: 630 };
+export const size = OG_IMAGE_SIZE;
 export const contentType = 'image/png';
 
 export function generateStaticParams() {
@@ -34,28 +35,15 @@ export default async function Image({
   const designation = getDesignation(s.isConditional);
 
   return new ImageResponse(
-    <div
-      style={{
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        backgroundColor: designation.ogBackground,
-        padding: '60px 80px',
-        justifyContent: 'space-between',
-        fontFamily: 'sans-serif',
-      }}
+    <OgFrame
+      background={designation.ogBackground}
+      eyebrow="日本の特定外来生物"
+      footer={[s.category, designation.label].map((label) => (
+        <OgPill key={label} fontSize={22} paddingX={24}>
+          {label}
+        </OgPill>
+      ))}
     >
-      <div
-        style={{
-          display: 'flex',
-          color: 'rgba(255,255,255,0.55)',
-          fontSize: 26,
-          letterSpacing: 2,
-        }}
-      >
-        日本の特定外来生物
-      </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div
           style={{
@@ -79,35 +67,7 @@ export default async function Image({
           {s.scientificName}
         </div>
       </div>
-      <div style={{ display: 'flex', gap: 16 }}>
-        <div
-          style={{
-            display: 'flex',
-            backgroundColor: 'rgba(255,255,255,0.15)',
-            color: 'white',
-            padding: '8px 24px',
-            borderRadius: 100,
-            fontSize: 22,
-            border: '1px solid rgba(255,255,255,0.3)',
-          }}
-        >
-          {s.category}
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            backgroundColor: 'rgba(255,255,255,0.15)',
-            color: 'white',
-            padding: '8px 24px',
-            borderRadius: 100,
-            fontSize: 22,
-            border: '1px solid rgba(255,255,255,0.3)',
-          }}
-        >
-          {designation.label}
-        </div>
-      </div>
-    </div>,
+    </OgFrame>,
     size,
   );
 }
