@@ -41,6 +41,10 @@ describe('parseFilters', () => {
     ).toBe('all');
   });
 
+  it('sortに未知の値が来た場合はデフォルト（空文字）として扱う', () => {
+    expect(parseFilters(new URLSearchParams('sort=foo')).sort).toBe('');
+  });
+
   it('フラグは"1"の場合だけ真になる', () => {
     expect(
       parseFilters(new URLSearchParams('favorite=true')).favoriteOnly,

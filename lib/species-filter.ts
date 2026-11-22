@@ -78,43 +78,51 @@ export function filterSpecies<T extends FilterableSpecies>(
   });
 }
 
+type Comparator = (a: FilterableSpecies, b: FilterableSpecies) => number;
+
+/** 並び順ごとの比較関数。キーを増やすときは一覧画面の選択肢ラベル（SORT_LABELS）も型エラーで追加を求められる */
+const SORT_COMPARATORS = {
+  name: (a, b) => a.jaName.localeCompare(b.jaName, 'ja'),
+  category: (a, b) =>
+    CATEGORIES.indexOf(a.category as Category) -
+    CATEGORIES.indexOf(b.category as Category),
+  status: (a, b) =>
+    STATUSES.indexOf(a.status as Status) - STATUSES.indexOf(b.status as Status),
+  hazardous: (a, b) => Number(!!b.hazardous) - Number(!!a.hazardous),
+  photos: (a, b) => Number(b.photos.length > 0) - Number(a.photos.length > 0),
+} satisfies Record<string, Comparator>;
+
+/** 一覧画面の並び順（空文字はデータの元の順＝デフォルト） */
+export type SortKey = '' | keyof typeof SORT_COMPARATORS;
+
+export const SORT_KEYS: readonly SortKey[] = [
+  '',
+  ...(Object.keys(SORT_COMPARATORS) as (keyof typeof SORT_COMPARATORS)[]),
+];
+
 /** 一覧画面のソート条件を適用する（元の配列は変更しない） */
 export function sortSpecies<T extends FilterableSpecies>(
   species: T[],
-  sort: string,
+  sort: SortKey,
 ): T[] {
-  const result = [...species];
-
-  if (sort === 'name') {
-    result.sort((a, b) => a.jaName.localeCompare(b.jaName, 'ja'));
-  } else if (sort === 'category') {
-    result.sort(
-      (a, b) =>
-        CATEGORIES.indexOf(a.category as Category) -
-        CATEGORIES.indexOf(b.category as Category),
-    );
-  } else if (sort === 'status') {
-    result.sort(
-      (a, b) =>
-        STATUSES.indexOf(a.status as Status) -
-        STATUSES.indexOf(b.status as Status),
-    );
-  } else if (sort === 'hazardous') {
-    result.sort((a, b) => Number(!!b.hazardous) - Number(!!a.hazardous));
-  } else if (sort === 'photos') {
-    result.sort(
-      (a, b) => Number(b.photos.length > 0) - Number(a.photos.length > 0),
-    );
-  }
-
-  return result;
+  if (sort === '') return [...species];
+  return [...species].sort(SORT_COMPARATORS[sort]);
 }
 
 export function filterAndSortSpecies<T extends FilterableSpecies>(
   species: T[],
-  filters: SpeciesFilters & { sort?: string },
+  filters: SpeciesFilters & { sort?: SortKey },
 ): T[] {
   return sortSpecies(filterSpecies(species, filters), filters.sort ?? '');
+}
+
+/** 許可された値の一覧に含まれていればその値を、なければ fallback を返す（URLクエリの検証用） */
+export function parseOneOf<T extends string>(
+  allowed: readonly T[],
+  value: string | null,
+  fallback: T,
+): T {
+  return allowed.find((v) => v === value) ?? fallback;
 }
 
 export interface Page<T> {

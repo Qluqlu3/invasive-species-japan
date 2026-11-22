@@ -5,6 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CONDITIONAL_FILTERS,
   type ConditionalFilter,
+  parseOneOf,
+  SORT_KEYS,
+  type SortKey,
 } from '@/lib/species-filter';
 
 /** 一覧画面のフィルタ・検索・ソート条件（URLクエリパラメータから復元した値） */
@@ -14,7 +17,7 @@ export interface SpeciesListFilters {
   conditional: ConditionalFilter;
   status: string;
   prefecture: string;
-  sort: string;
+  sort: SortKey;
   favoriteOnly: boolean;
   hazardousOnly: boolean;
   photoOnly: boolean;
@@ -48,10 +51,6 @@ const PARAM_KEYS: Record<keyof SpeciesListFilters, string> = {
   photoOnly: 'photo',
 };
 
-function parseConditional(value: string | null): ConditionalFilter {
-  return CONDITIONAL_FILTERS.find((c) => c === value) ?? 'all';
-}
-
 export function parseFilters(
   searchParams: URLSearchParams,
 ): SpeciesListFilters {
@@ -63,10 +62,14 @@ export function parseFilters(
   return {
     query: str('query'),
     category: str('category'),
-    conditional: parseConditional(searchParams.get(PARAM_KEYS.conditional)),
+    conditional: parseOneOf(
+      CONDITIONAL_FILTERS,
+      searchParams.get(PARAM_KEYS.conditional),
+      'all',
+    ),
     status: str('status'),
     prefecture: str('prefecture'),
-    sort: str('sort'),
+    sort: parseOneOf(SORT_KEYS, searchParams.get(PARAM_KEYS.sort), ''),
     favoriteOnly: flag('favoriteOnly'),
     hazardousOnly: flag('hazardousOnly'),
     photoOnly: flag('photoOnly'),

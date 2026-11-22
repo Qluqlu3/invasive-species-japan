@@ -4,6 +4,8 @@ import {
   filterAndSortSpecies,
   filterSpecies,
   paginate,
+  parseOneOf,
+  SORT_KEYS,
   sortSpecies,
 } from './species-filter';
 import type { Species } from './types';
@@ -167,6 +169,32 @@ describe('sortSpecies', () => {
       'photos',
     ).map((s) => s.id);
     expect(result).toEqual([raccoonWithPhoto.id, BULLFROG.id, BASS.id]);
+  });
+});
+
+describe('SORT_KEYS', () => {
+  it('デフォルト（空文字）とすべての並び順を含む', () => {
+    expect(SORT_KEYS).toEqual([
+      '',
+      'name',
+      'category',
+      'status',
+      'hazardous',
+      'photos',
+    ]);
+  });
+});
+
+describe('parseOneOf', () => {
+  const ALLOWED = ['a', 'b'] as const;
+
+  it('許可された値ならその値を返す', () => {
+    expect(parseOneOf(ALLOWED, 'b', 'a')).toBe('b');
+  });
+
+  it('許可されていない値やnullならfallbackを返す', () => {
+    expect(parseOneOf(ALLOWED, 'x', 'a')).toBe('a');
+    expect(parseOneOf(ALLOWED, null, 'a')).toBe('a');
   });
 });
 

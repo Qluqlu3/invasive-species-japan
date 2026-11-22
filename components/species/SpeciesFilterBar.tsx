@@ -13,11 +13,22 @@ import type {
   SetFilter,
   SpeciesListFilters,
 } from '@/hooks/useSpeciesListParams';
+import type { ConditionalFilter, SortKey } from '@/lib/species-filter';
 import { ALL_PREFECTURES, CATEGORIES, STATUSES } from '@/lib/types';
 
-interface SelectOption {
-  value: string;
+interface SelectOption<T extends string = string> {
+  value: T;
   label: string;
+}
+
+/** 値→ラベルの対応表から選択肢を作る（並びは対応表の記述順） */
+function fromLabels<T extends string>(
+  labels: Record<T, string>,
+): SelectOption<T>[] {
+  return (Object.entries(labels) as [T, string][]).map(([value, label]) => ({
+    value,
+    label,
+  }));
 }
 
 /** 先頭に「すべて」（空文字）を置いた選択肢を作る。値をそのまま表示ラベルにする */
@@ -35,24 +46,24 @@ const CATEGORY_OPTIONS = withAllOption('分類群: すべて', CATEGORIES);
 const STATUS_OPTIONS = withAllOption('定着状況: すべて', STATUSES);
 const PREFECTURE_OPTIONS = withAllOption('都道府県: すべて', ALL_PREFECTURES);
 
-const CONDITIONAL_OPTIONS: SelectOption[] = [
-  { value: 'all', label: '指定区分: すべて' },
-  { value: 'no', label: '特定外来生物のみ' },
-  { value: 'yes', label: '条件付特定外来生物のみ' },
-];
+const CONDITIONAL_OPTIONS = fromLabels<ConditionalFilter>({
+  all: '指定区分: すべて',
+  no: '特定外来生物のみ',
+  yes: '条件付特定外来生物のみ',
+});
 
-const SORT_OPTIONS: SelectOption[] = [
-  { value: '', label: '並び順: デフォルト' },
-  { value: 'name', label: '名前順' },
-  { value: 'category', label: '分類群順' },
-  { value: 'status', label: '定着状況順' },
-  { value: 'hazardous', label: '毒性あり優先' },
-  { value: 'photos', label: '写真あり優先' },
-];
+const SORT_OPTIONS = fromLabels<SortKey>({
+  '': '並び順: デフォルト',
+  name: '名前順',
+  category: '分類群順',
+  status: '定着状況順',
+  hazardous: '毒性あり優先',
+  photos: '写真あり優先',
+});
 
 interface FilterSelectProps<T extends string> {
   value: T;
-  options: SelectOption[];
+  options: SelectOption<T>[];
   onChange: (value: T) => void;
 }
 
@@ -65,8 +76,10 @@ function FilterSelect<T extends string>({
     <NativeSelect.Root size="sm" w="auto">
       <NativeSelect.Field
         value={value}
-        // optionsには型Tの値しか含めないため、選択値もTとして扱える
-        onChange={(e) => onChange(e.target.value as T)}
+        onChange={(e) => {
+          const selected = options.find((o) => o.value === e.target.value);
+          if (selected) onChange(selected.value);
+        }}
         rounded="lg"
         cursor="pointer"
       >
