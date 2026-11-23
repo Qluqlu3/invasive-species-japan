@@ -51,7 +51,7 @@
 - Vitest によるユニットテスト（計676行、7ファイル）
   - `lib/species-filter.test.ts`: 一覧のフィルタ・ソート・ページネーション
   - `scripts/*.test.ts`: scrape-list / scrape-nies / scrape-photos / scrape-descriptions / scrape-kouji / species-matching
-- GitHub Actions CI: install → lint (Biome) → `tsc --noEmit` → test → build
+- GitHub Actions CI: install → lint (Biome) → 型チェック（アプリ + `scripts/`） → test → build
 - Biome の lint ルールがかなり細かく設定済み（a11y warn 込み、`noExplicitAny` error など）
 
 ### 現状のデータ品質（実データから確認、README記載の数値より進んでいる）
