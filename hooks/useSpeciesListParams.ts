@@ -95,9 +95,22 @@ export function useSpeciesListParams(): SpeciesListParams {
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
   const [inputQuery, setInputQuery] = useState(filters.query);
 
+  // router.replace の結果は、すぐには searchParams に反映されない。その間に別の条件を
+  // 書き込むと、古い searchParams を元にURLを組み立てて先の変更を消してしまう
+  // （例: 検索語のデバウンスが、直前に選んだ都道府県を消す）。そこで最後に書き込んだ
+  // クエリ文字列を、書き込んだ時点の searchParams と組で覚えておき、URLがまだ
+  // 追いついていなければそれに重ねて書き込む。
+  const pendingRef = useRef<{
+    base: typeof searchParams;
+    qs: string;
+  } | null>(null);
+
   const setParam = useCallback(
     (key: keyof SpeciesListFilters, value: string | boolean) => {
-      const params = new URLSearchParams(searchParams.toString());
+      const pending = pendingRef.current;
+      const currentQs =
+        pending?.base === searchParams ? pending.qs : searchParams.toString();
+      const params = new URLSearchParams(currentQs);
       const paramValue = toParamValue(value);
       if (paramValue) {
         params.set(PARAM_KEYS[key], paramValue);
@@ -105,6 +118,8 @@ export function useSpeciesListParams(): SpeciesListParams {
         params.delete(PARAM_KEYS[key]);
       }
       const qs = params.toString();
+      if (qs === currentQs) return;
+      pendingRef.current = { base: searchParams, qs };
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
     [router, pathname, searchParams],

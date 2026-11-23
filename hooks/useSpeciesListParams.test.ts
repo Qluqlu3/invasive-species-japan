@@ -1,5 +1,20 @@
-import { describe, expect, it } from 'vitest';
-import { parseFilters, toParamValue } from './useSpeciesListParams';
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const replace = vi.fn();
+let currentParams = new URLSearchParams();
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ replace }),
+  usePathname: () => '/',
+  useSearchParams: () => currentParams,
+}));
+
+import {
+  parseFilters,
+  toParamValue,
+  useSpeciesListParams,
+} from './useSpeciesListParams';
 
 describe('parseFilters', () => {
   it('パラメータが無い場合は既定値になる', () => {
@@ -65,5 +80,66 @@ describe('toParamValue', () => {
   it('それ以外の文字列はそのまま返す', () => {
     expect(toParamValue('東京')).toBe('東京');
     expect(toParamValue('')).toBe('');
+  });
+});
+
+/** router.replace が URL（searchParams）に反映されたことにして再描画する */
+function commitLastReplace(rerender: () => void) {
+  const url = replace.mock.lastCall?.[0] as string;
+  currentParams = new URLSearchParams(url.split('?')[1] ?? '');
+  rerender();
+}
+
+describe('useSpeciesListParams のURL同期', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    replace.mockClear();
+    currentParams = new URLSearchParams();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('検索語が変わっていなければ、デバウンス後にURLを書き換えない', () => {
+    renderHook(() => useSpeciesListParams());
+    act(() => vi.advanceTimersByTime(300));
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('URLへの反映前にデバウンスが動いても、直前のフィルタ変更を消さない', () => {
+    const { result } = renderHook(() => useSpeciesListParams());
+    act(() => result.current.setFilter('prefecture', '東京'));
+    act(() => vi.advanceTimersByTime(300));
+
+    expect(replace).toHaveBeenCalledTimes(1);
+    expect(replace).toHaveBeenLastCalledWith(
+      `/?prefecture=${encodeURIComponent('東京')}`,
+      { scroll: false },
+    );
+  });
+
+  it('入力直後に別のフィルタを変えても、検索語とフィルタの両方が残る', () => {
+    const { result } = renderHook(() => useSpeciesListParams());
+    act(() => {
+      result.current.setInputQuery('アライ');
+      result.current.setFilter('category', '哺乳類');
+    });
+    act(() => vi.advanceTimersByTime(300));
+
+    const last = new URLSearchParams(
+      (replace.mock.lastCall?.[0] as string).split('?')[1],
+    );
+    expect(last.get('q')).toBe('アライ');
+    expect(last.get('category')).toBe('哺乳類');
+  });
+
+  it('URLへの反映後は、反映されたURLを元に書き換える', () => {
+    const { result, rerender } = renderHook(() => useSpeciesListParams());
+    act(() => result.current.setFilter('prefecture', '東京'));
+    commitLastReplace(rerender);
+    act(() => result.current.setFilter('prefecture', ''));
+
+    expect(replace).toHaveBeenLastCalledWith('/', { scroll: false });
   });
 });
