@@ -3,7 +3,12 @@
 import { Box, Button, Text } from '@chakra-ui/react';
 import { useMemo, useState } from 'react';
 import { aggregatePrefectureStatus } from '@/lib/species-filter';
-import { ALL_PREFECTURES, STATUS_COLORS, STATUS_PRIORITY } from '@/lib/types';
+import {
+  ALL_PREFECTURES,
+  STATUS_COLORS,
+  STATUS_PRIORITY,
+  type Status,
+} from '@/lib/types';
 import JapanMap, { MAP_EMPTY_COLOR } from './JapanMap';
 import MapLegend from './MapLegend';
 
@@ -13,7 +18,7 @@ const STATUS_LEGEND_ITEMS = STATUS_PRIORITY.map((st) => ({
 }));
 
 interface Props {
-  species: { status: string; prefectures: string[] }[];
+  species: { status: Status; prefectures: string[] }[];
   selectedPrefecture: string;
   onSelectPrefecture: (prefecture: string) => void;
 }

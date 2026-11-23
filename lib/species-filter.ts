@@ -29,11 +29,11 @@ export interface SpeciesFilters {
 export interface FilterableSpecies {
   jaName: string;
   scientificName: string;
-  category: string;
+  category: Category;
   order: string;
   family: string;
   genus: string;
-  status: string;
+  status: Status;
   isConditional: boolean;
   prefectures: string[];
   photos: string[];
@@ -84,10 +84,8 @@ type Comparator = (a: FilterableSpecies, b: FilterableSpecies) => number;
 const SORT_COMPARATORS = {
   name: (a, b) => a.jaName.localeCompare(b.jaName, 'ja'),
   category: (a, b) =>
-    CATEGORIES.indexOf(a.category as Category) -
-    CATEGORIES.indexOf(b.category as Category),
-  status: (a, b) =>
-    STATUSES.indexOf(a.status as Status) - STATUSES.indexOf(b.status as Status),
+    CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category),
+  status: (a, b) => STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status),
   hazardous: (a, b) => Number(!!b.hazardous) - Number(!!a.hazardous),
   photos: (a, b) => Number(b.photos.length > 0) - Number(a.photos.length > 0),
 } satisfies Record<string, Comparator>;
@@ -139,7 +137,7 @@ export function paginate<T>(items: T[], visibleCount: number): Page<T> {
 }
 
 export interface PrefectureAggregation {
-  /** その都道府県に該当する種の数（定着状況が未知の値でもカウントする） */
+  /** その都道府県に該当する種の数 */
   count: number;
   /** STATUS_PRIORITY の順で最も懸念度が高い定着状況（該当種が無ければ undefined） */
   dominantStatus?: Status;
@@ -150,12 +148,11 @@ export interface PrefectureAggregation {
  * 一覧画面の地図フィルタで、都道府県を定着状況の色で塗り分けるために使う。
  */
 export function aggregatePrefectureStatus<
-  T extends { status: string; prefectures: string[] },
+  T extends { status: Status; prefectures: string[] },
 >(
   species: T[],
   prefectures: readonly string[],
 ): Record<string, PrefectureAggregation> {
-  const knownStatuses: readonly string[] = STATUSES;
   const result: Record<string, PrefectureAggregation> = {};
   const statusesByPrefecture = new Map<string, Set<Status>>();
   for (const p of prefectures) {
@@ -164,14 +161,11 @@ export function aggregatePrefectureStatus<
   }
 
   for (const s of species) {
-    const status = knownStatuses.includes(s.status)
-      ? (s.status as Status)
-      : undefined;
     for (const pref of s.prefectures) {
       const agg = result[pref];
       if (!agg) continue;
       agg.count += 1;
-      if (status) statusesByPrefecture.get(pref)?.add(status);
+      statusesByPrefecture.get(pref)?.add(s.status);
     }
   }
 

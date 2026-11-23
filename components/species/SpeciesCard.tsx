@@ -69,7 +69,7 @@ export default function SpeciesCard({
             h="full"
             fontSize="4xl"
           >
-            {CATEGORY_EMOJI[s.category as Category] ?? '?'}
+            {CATEGORY_EMOJI[s.category]}
           </Box>
         )}
         {s.isConditional && (

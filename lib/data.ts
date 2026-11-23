@@ -1,7 +1,13 @@
 import fs from 'fs';
 import path from 'path';
 import { isHazardous } from './description';
-import type { DataMeta, Species, SpeciesListItem } from './types';
+import {
+  CATEGORIES,
+  type DataMeta,
+  type Species,
+  type SpeciesListItem,
+  STATUSES,
+} from './types';
 
 let _cache: Species[] | null = null;
 let _listCache: SpeciesListItem[] | null = null;
@@ -17,6 +23,12 @@ const REQUIRED_STRING_FIELDS = [
   'genus',
   'status',
 ] as const;
+
+/** 決まった値しか取らないフィールド。画面側は型（Category / Status）を信じて扱うため、読み込み時に確かめる */
+const ENUM_FIELDS: [keyof Species, readonly string[]][] = [
+  ['category', CATEGORIES],
+  ['status', STATUSES],
+];
 
 function assertIsSpeciesArray(
   value: unknown,
@@ -40,6 +52,13 @@ function assertIsSpeciesArray(
       if (typeof record[field] !== 'string') {
         throw new Error(
           `種データの形式が不正です（${index}番目の "${field}" が文字列ではありません）: ${filePath}`,
+        );
+      }
+    }
+    for (const [field, allowed] of ENUM_FIELDS) {
+      if (!allowed.includes(record[field] as string)) {
+        throw new Error(
+          `種データの形式が不正です（${index}番目の "${field}" が未知の値です: ${String(record[field])}）: ${filePath}`,
         );
       }
     }

@@ -5,7 +5,7 @@
  */
 import * as cheerio from 'cheerio';
 import type { AnyNode, Element } from 'domhandler';
-import { CATEGORIES, type Category } from '../lib/types';
+import { CATEGORIES, type Category, STATUSES, type Status } from '../lib/types';
 import { fetchText } from './http';
 
 const LIST_URL = 'https://www.env.go.jp/nature/intro/2outline/list.html';
@@ -18,9 +18,23 @@ export interface SpeciesBasic {
   order: string;
   family: string;
   genus: string;
-  status: string;
+  status: Status;
   isConditional: boolean;
   niesUrl?: string;
+}
+
+/**
+ * 定着状況のセルを Status に変換する。アプリは定着状況を決まった値として扱う
+ * （並び順・地図の色分け）ため、未知の表記が来たら黙って取り込まずに止める。
+ */
+export function parseStatus(text: string, jaName: string): Status {
+  const status = STATUSES.find((s) => s === text);
+  if (!status) {
+    throw new Error(
+      `[scrape-list] 未知の定着状況です: "${text}"（${jaName}）。lib/types.ts の STATUSES への追加か表記の読み替えが必要です`,
+    );
+  }
+  return status;
 }
 
 /** rowspan を追跡しながら <tr> の全セルテキストを取得する */
@@ -149,7 +163,7 @@ export async function scrapeList(): Promise<SpeciesBasic[]> {
       if (!['script', 'style'].includes(tag)) {
         for (const cat of CATEGORIES) {
           if (text.includes(cat) && text.length < 30) {
-            currentCategory = cat as Category;
+            currentCategory = cat;
             break;
           }
         }
@@ -189,7 +203,6 @@ export async function scrapeList(): Promise<SpeciesBasic[]> {
 
           if (!isStatusLike(lastCell)) continue;
 
-          const status = lastCell.trim();
           const speciesText = secondLast.trim();
 
           // 目・科・属を更新（セル数が5以上のとき: 先頭3列が目・科・属）
@@ -221,6 +234,7 @@ export async function scrapeList(): Promise<SpeciesBasic[]> {
             currentLatinGenus,
           );
           const isConditional = speciesText.includes('条件付特定外来生物');
+          const status = parseStatus(lastCell.trim(), jaName);
 
           // NIES URLはsecondLastのリンクから
           const speciesLinkIdx = cells.length - 2;

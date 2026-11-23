@@ -49,11 +49,11 @@ export interface Species {
   id: string;
   jaName: string;
   scientificName: string;
-  category: string;
+  category: Category;
   order: string;
   family: string;
   genus: string;
-  status: string;
+  status: Status;
   isConditional: boolean;
   photos: string[];
   photoCredits?: Record<string, PhotoCredit>;

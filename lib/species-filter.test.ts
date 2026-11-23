@@ -243,13 +243,6 @@ describe('aggregatePrefectureStatus', () => {
     expect(result['東京'].dominantStatus).toBe('定着');
   });
 
-  it('未知のstatus値は集計対象から除外される（countには含まれる）', () => {
-    const unknown = makeSpecies({ status: '謎', prefectures: ['北海道'] });
-    const result = aggregatePrefectureStatus([unknown], PREFECTURES);
-    expect(result['北海道'].count).toBe(1);
-    expect(result['北海道'].dominantStatus).toBeUndefined();
-  });
-
   it('speciesが空でも全都道府県のエントリを返す', () => {
     const result = aggregatePrefectureStatus([], PREFECTURES);
     for (const p of PREFECTURES) {

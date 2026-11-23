@@ -5,7 +5,7 @@ vi.mock('./http', () => ({
 }));
 
 import { fetchText } from './http';
-import { scrapeList } from './scrape-list';
+import { parseStatus, scrapeList } from './scrape-list';
 
 const FIXTURE_HTML = `
 <html><body>
@@ -62,5 +62,26 @@ describe('scrapeList', () => {
       status: '未定着',
       niesUrl: 'https://example.org/beetle.html',
     });
+  });
+});
+
+describe('parseStatus', () => {
+  it('定義済みの定着状況はそのまま返す', () => {
+    expect(parseStatus('近年生息情報なし', 'テスト種')).toBe(
+      '近年生息情報なし',
+    );
+  });
+
+  it('未知の定着状況は種名を添えてエラーにする', () => {
+    expect(() => parseStatus('国内未定着', 'テスト種')).toThrow(
+      /未知の定着状況です: "国内未定着"（テスト種）/,
+    );
+  });
+
+  it('未知の定着状況を含む表はスクレイピング全体を失敗させる', async () => {
+    vi.mocked(fetchText).mockResolvedValue(
+      FIXTURE_HTML.replace('<td>未定着</td>', '<td>未入力</td>'),
+    );
+    await expect(scrapeList()).rejects.toThrow(/未入力/);
   });
 });
