@@ -19,7 +19,7 @@ const STATUS_LEGEND_ITEMS = STATUS_PRIORITY.map((st) => ({
 }));
 
 interface Props {
-  species: { status: Status; prefectures: string[] }[];
+  species: { status: Status; prefectures: Prefecture[] }[];
   /** 空文字は未選択 */
   selectedPrefecture: Prefecture | '';
   onSelectPrefecture: (prefecture: Prefecture | '') => void;

@@ -4,6 +4,7 @@ import { isHazardous } from './description';
 import {
   CATEGORIES,
   type DataMeta,
+  isPrefecture,
   type Species,
   type SpeciesListItem,
   STATUSES,
@@ -70,6 +71,12 @@ function assertIsSpeciesArray(
     if (!Array.isArray(record.photos) || !Array.isArray(record.prefectures)) {
       throw new Error(
         `種データの形式が不正です（${index}番目の "photos"/"prefectures" が配列ではありません）: ${filePath}`,
+      );
+    }
+    const unknownPrefecture = record.prefectures.find((p) => !isPrefecture(p));
+    if (unknownPrefecture !== undefined) {
+      throw new Error(
+        `種データの形式が不正です（${index}番目の "prefectures" に未知の都道府県があります: ${String(unknownPrefecture)}）: ${filePath}`,
       );
     }
   });

@@ -1,13 +1,13 @@
 'use client';
 
 import { Badge, Box, Flex, Text } from '@chakra-ui/react';
-import { prefectureUnitLabel, REGIONS } from '@/lib/types';
+import { type Prefecture, prefectureUnitLabel, REGIONS } from '@/lib/types';
 import JapanMap, { MAP_FOUND_COLOR } from './JapanMap';
 import MapLegend from './MapLegend';
 import SectionCard from './SectionCard';
 
 interface Props {
-  prefectures: string[];
+  prefectures: Prefecture[];
 }
 
 export default function PrefectureList({ prefectures }: Props) {

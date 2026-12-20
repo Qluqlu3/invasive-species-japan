@@ -37,7 +37,7 @@ export interface FilterableSpecies {
   genus: string;
   status: Status;
   isConditional: boolean;
-  prefectures: string[];
+  prefectures: Prefecture[];
   photos: string[];
   /** 一覧の軽量DTOにのみ存在するため、フルデータ（Species型）では常にundefined扱い */
   hazardous?: boolean;
@@ -150,7 +150,7 @@ export interface PrefectureAggregation {
  * 一覧画面の地図フィルタで、都道府県を定着状況の色で塗り分けるために使う。
  */
 export function aggregatePrefectureStatus<
-  T extends { status: Status; prefectures: string[] },
+  T extends { status: Status; prefectures: readonly string[] },
 >(
   species: T[],
   prefectures: readonly string[],

@@ -58,4 +58,12 @@ describe('getAllSpecies', () => {
       /0番目の "status" が未知の値です: 謎/,
     );
   });
+
+  it('未知の都道府県があれば読み込み時にエラーにする', async () => {
+    await expect(
+      loadWith([{ ...RACCOON, prefectures: ['東京', '東京都'] }]),
+    ).rejects.toThrow(
+      /0番目の "prefectures" に未知の都道府県があります: 東京都/,
+    );
+  });
 });

@@ -4,12 +4,13 @@
  * Python3 + Pillow を使用（ローカル実行専用）
  */
 import { spawnSync } from 'child_process';
+import { isPrefecture, type Prefecture } from '../lib/types';
 
 const DELAY_MS = 500;
 const RADIUS = 8; // ±ピクセル検索半径
 
 // 都道府県 → 主要サンプル点 [lat, lon][]
-const PREF_POINTS: Record<string, [number, number][]> = {
+const PREF_POINTS: Record<Prefecture, [number, number][]> = {
   北海道: [
     [43.06, 141.35],
     [43.77, 141.65],
@@ -168,8 +169,8 @@ function gifUrlFromDetailUrl(detailUrl: string): string | null {
  */
 export async function scrapeGifPrefectures(
   niesUrlMap: Map<string, string>,
-): Promise<Map<string, string[]>> {
-  const result = new Map<string, string[]>();
+): Promise<Map<string, Prefecture[]>> {
+  const result = new Map<string, Prefecture[]>();
 
   // GIF URL を持つエントリのみ処理
   const entries: [string, string][] = [];
@@ -193,13 +194,14 @@ export async function scrapeGifPrefectures(
     // tasks: { gifUrl: { pref: [[lat,lon], ...] } }
     const tasks: Record<string, Record<string, [number, number][]>> = {};
     for (const [, gifUrl] of batch) {
-      tasks[gifUrl] = PREF_POINTS as Record<string, [number, number][]>;
+      tasks[gifUrl] = PREF_POINTS;
     }
 
     const batchResult = analyzeGifUrls(tasks);
 
     for (const [jaName, gifUrl] of batch) {
-      const prefs = batchResult[gifUrl] ?? [];
+      // Python側が返すのは PREF_POINTS のキーだけのはずだが、JSON越しなので確かめて受け取る
+      const prefs = (batchResult[gifUrl] ?? []).filter(isPrefecture);
       result.set(jaName, prefs);
     }
 

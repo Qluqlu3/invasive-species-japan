@@ -57,7 +57,7 @@ export interface Species {
   isConditional: boolean;
   photos: string[];
   photoCredits?: Record<string, PhotoCredit>;
-  prefectures: string[];
+  prefectures: Prefecture[];
   description?: SpeciesDescription;
   niesUrl?: string;
   lookalikes?: Lookalike[];
@@ -170,11 +170,18 @@ export const REGIONS = [
 export const ALL_PREFECTURES = REGIONS.flatMap((r) => r.prefectures);
 export type Prefecture = (typeof ALL_PREFECTURES)[number];
 
+/** 定義済みの都道府県名か（データの入口で、外から来た文字列を Prefecture に絞るために使う） */
+export function isPrefecture(value: unknown): value is Prefecture {
+  return ALL_PREFECTURES.some((p) => p === value);
+}
+
 /**
  * 「都道府県」は実際に含まれる区分（都・道・府・県）だけで組み立てる。
  * 例: 東京が無ければ「道府県」、県しか無ければ「県」。
  */
-export function prefectureUnitLabel(prefectures: string[]): string {
+export function prefectureUnitLabel(
+  prefectures: readonly Prefecture[],
+): string {
   const hasTo = prefectures.includes('東京');
   const hasDo = prefectures.includes('北海道');
   const hasFu = prefectures.includes('大阪') || prefectures.includes('京都');

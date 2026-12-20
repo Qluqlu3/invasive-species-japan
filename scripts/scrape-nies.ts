@@ -5,7 +5,7 @@
  * https://www.nies.go.jp/biodiversity/invasive/DB/
  */
 import * as cheerio from 'cheerio';
-import { ALL_PREFECTURES } from '../lib/types';
+import { ALL_PREFECTURES, type Prefecture } from '../lib/types';
 import { fetchText, sleep } from './http';
 
 const NIES_BASE = 'https://www.nies.go.jp/biodiversity/invasive/DB/';
@@ -26,18 +26,18 @@ export interface NiesEntry {
   scientificName: string;
   isInvasive: boolean; // 法的扱い = "特定"
   distribution: string; // 国内移入分布テキスト
-  prefectures: string[]; // 抽出された都道府県
+  prefectures: Prefecture[]; // 抽出された都道府県
   niesDetailUrl?: string;
 }
 
 /** 分布テキストから都道府県名を抽出する */
-export function extractPrefectures(text: string): string[] {
+export function extractPrefectures(text: string): Prefecture[] {
   const lower = text.replace(/\s/g, '');
 
   // "全国" or "ほぼ全国" は全都道府県
   if (lower.includes('全国')) return [...ALL_PREFECTURES];
 
-  const found: string[] = [];
+  const found: Prefecture[] = [];
   for (const pref of ALL_PREFECTURES) {
     // 都道府県名（例: 北海道, 沖縄, 東京）がテキスト中に含まれるか
     // 注意: 「神奈川」より前に「奈良」がマッチしないよう長い名前を先に検索
@@ -139,8 +139,8 @@ export async function scrapeNies(): Promise<Map<string, NiesEntry>> {
 /** NIES詳細ページを個別にフェッチして「国内移入分布」テキストから都道府県を取得 */
 export async function scrapeNiesDetails(
   urls: string[],
-): Promise<Map<string, string[]>> {
-  const result = new Map<string, string[]>();
+): Promise<Map<string, Prefecture[]>> {
+  const result = new Map<string, Prefecture[]>();
   const total = urls.length;
 
   for (let i = 0; i < urls.length; i++) {
