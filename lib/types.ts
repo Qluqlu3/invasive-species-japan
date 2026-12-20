@@ -168,6 +168,7 @@ export const REGIONS = [
 ] as const;
 
 export const ALL_PREFECTURES = REGIONS.flatMap((r) => r.prefectures);
+export type Prefecture = (typeof ALL_PREFECTURES)[number];
 
 /**
  * 「都道府県」は実際に含まれる区分（都・道・府・県）だけで組み立てる。

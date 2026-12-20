@@ -56,6 +56,14 @@ describe('parseFilters', () => {
     ).toBe('all');
   });
 
+  it('分類群・定着状況・都道府県に未知の値が来た場合は「すべて」（空文字）として扱う', () => {
+    expect(
+      parseFilters(
+        new URLSearchParams('category=foo&status=bar&prefecture=東京都'),
+      ),
+    ).toMatchObject({ category: '', status: '', prefecture: '' });
+  });
+
   it('sortに未知の値が来た場合はデフォルト（空文字）として扱う', () => {
     expect(parseFilters(new URLSearchParams('sort=foo')).sort).toBe('');
   });

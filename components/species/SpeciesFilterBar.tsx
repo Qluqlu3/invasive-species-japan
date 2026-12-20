@@ -33,10 +33,10 @@ function fromLabels<T extends string>(
 }
 
 /** 先頭に「すべて」（空文字）を置いた選択肢を作る。値をそのまま表示ラベルにする */
-function withAllOption(
+function withAllOption<T extends string>(
   allLabel: string,
-  values: readonly string[],
-): SelectOption[] {
+  values: readonly T[],
+): SelectOption<T | ''>[] {
   return [
     { value: '', label: allLabel },
     ...values.map((v) => ({ value: v, label: v })),

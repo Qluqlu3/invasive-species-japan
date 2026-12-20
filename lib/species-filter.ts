@@ -1,6 +1,7 @@
 import {
   CATEGORIES,
   type Category,
+  type Prefecture,
   STATUS_PRIORITY,
   STATUSES,
   type Status,
@@ -15,12 +16,13 @@ export const CONDITIONAL_FILTERS: readonly ConditionalFilter[] = [
   'no',
 ];
 
+/** 空文字は「絞り込まない」を表す */
 export interface SpeciesFilters {
   query?: string;
-  category?: string;
+  category?: Category | '';
   conditional?: ConditionalFilter;
-  status?: string;
-  prefecture?: string;
+  status?: Status | '';
+  prefecture?: Prefecture | '';
   hazardousOnly?: boolean;
   photoOnly?: boolean;
 }
@@ -80,7 +82,7 @@ export function filterSpecies<T extends FilterableSpecies>(
 
 type Comparator = (a: FilterableSpecies, b: FilterableSpecies) => number;
 
-/** 並び順ごとの比較関数。キーを増やすときは一覧画面の選択肢ラベル（SORT_LABELS）も型エラーで追加を求められる */
+/** 並び順ごとの比較関数。キーを増やすときは一覧画面の選択肢ラベル（SpeciesFilterBarのSORT_OPTIONS）も型エラーで追加を求められる */
 const SORT_COMPARATORS = {
   name: (a, b) => a.jaName.localeCompare(b.jaName, 'ja'),
   category: (a, b) =>

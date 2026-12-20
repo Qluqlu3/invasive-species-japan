@@ -2,9 +2,10 @@
 
 import { Box, Button, Text } from '@chakra-ui/react';
 import { useMemo, useState } from 'react';
-import { aggregatePrefectureStatus } from '@/lib/species-filter';
+import { aggregatePrefectureStatus, parseOneOf } from '@/lib/species-filter';
 import {
   ALL_PREFECTURES,
+  type Prefecture,
   STATUS_COLORS,
   STATUS_PRIORITY,
   type Status,
@@ -19,8 +20,9 @@ const STATUS_LEGEND_ITEMS = STATUS_PRIORITY.map((st) => ({
 
 interface Props {
   species: { status: Status; prefectures: string[] }[];
-  selectedPrefecture: string;
-  onSelectPrefecture: (prefecture: string) => void;
+  /** 空文字は未選択 */
+  selectedPrefecture: Prefecture | '';
+  onSelectPrefecture: (prefecture: Prefecture | '') => void;
 }
 
 export default function SpeciesMapFilter({
@@ -80,7 +82,11 @@ export default function SpeciesMapFilter({
               selectedPrefecture={selectedPrefecture || null}
               hoverLabels={hoverLabels}
               onPrefectureClick={(p) =>
-                onSelectPrefecture(p === selectedPrefecture ? '' : p)
+                onSelectPrefecture(
+                  p === selectedPrefecture
+                    ? ''
+                    : parseOneOf(ALL_PREFECTURES, p, ''),
+                )
               }
             />
           </Box>

@@ -9,14 +9,22 @@ import {
   SORT_KEYS,
   type SortKey,
 } from '@/lib/species-filter';
+import {
+  ALL_PREFECTURES,
+  CATEGORIES,
+  type Category,
+  type Prefecture,
+  STATUSES,
+  type Status,
+} from '@/lib/types';
 
-/** 一覧画面のフィルタ・検索・ソート条件（URLクエリパラメータから復元した値） */
+/** 一覧画面のフィルタ・検索・ソート条件（URLクエリパラメータから復元した値）。空文字は「すべて」 */
 export interface SpeciesListFilters {
   query: string;
-  category: string;
+  category: Category | '';
   conditional: ConditionalFilter;
-  status: string;
-  prefecture: string;
+  status: Status | '';
+  prefecture: Prefecture | '';
   sort: SortKey;
   favoriteOnly: boolean;
   hazardousOnly: boolean;
@@ -54,22 +62,24 @@ const PARAM_KEYS: Record<keyof SpeciesListFilters, string> = {
 export function parseFilters(
   searchParams: URLSearchParams,
 ): SpeciesListFilters {
-  const str = (key: keyof SpeciesListFilters) =>
-    searchParams.get(PARAM_KEYS[key]) ?? '';
-  const flag = (key: keyof SpeciesListFilters) =>
-    searchParams.get(PARAM_KEYS[key]) === '1';
+  const get = (key: keyof SpeciesListFilters) =>
+    searchParams.get(PARAM_KEYS[key]);
+  const flag = (key: keyof SpeciesListFilters) => get(key) === '1';
+  // 決まった値しか取らない条件は、未知の値なら「すべて」として扱う
+  // （手で書き換えたURLや古いリンクで、一覧が0件なのにセレクトは「すべて」と表示されるのを防ぐ）
+  const oneOf = <T extends string, F extends string>(
+    key: keyof SpeciesListFilters,
+    allowed: readonly T[],
+    fallback: F,
+  ): T | F => parseOneOf<T | F>(allowed, get(key), fallback);
 
   return {
-    query: str('query'),
-    category: str('category'),
-    conditional: parseOneOf(
-      CONDITIONAL_FILTERS,
-      searchParams.get(PARAM_KEYS.conditional),
-      'all',
-    ),
-    status: str('status'),
-    prefecture: str('prefecture'),
-    sort: parseOneOf(SORT_KEYS, searchParams.get(PARAM_KEYS.sort), ''),
+    query: get('query') ?? '',
+    category: oneOf('category', CATEGORIES, ''),
+    conditional: oneOf('conditional', CONDITIONAL_FILTERS, 'all'),
+    status: oneOf('status', STATUSES, ''),
+    prefecture: oneOf('prefecture', ALL_PREFECTURES, ''),
+    sort: oneOf('sort', SORT_KEYS, ''),
     favoriteOnly: flag('favoriteOnly'),
     hazardousOnly: flag('hazardousOnly'),
     photoOnly: flag('photoOnly'),
