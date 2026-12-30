@@ -34,7 +34,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11",
+    "@biomejs/biome": "^2.6.12",
     "@j178/prek": "^0.6.2",
     "@playwright/test": "^1.66.1",
     "@swc-node/register": "^1.12.1",
