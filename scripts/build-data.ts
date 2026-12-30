@@ -2,7 +2,7 @@
  * build-data.ts
  * 3つのスクレイパーを実行して data/species.json を生成する
  *
- * 使い方: npx ts-node scripts/build-data.ts
+ * 使い方: pnpm build:data
  */
 import type { Species } from '../lib/types';
 import { LOOKALIKES } from './lookalikes-data';

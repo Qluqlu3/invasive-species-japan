@@ -4,7 +4,7 @@
  * build:data（全スクレイパーの再実行）を伴わずに、この情報だけを
  * 更新したい場合に使う。
  *
- * 使い方: npx ts-node --project tsconfig.scripts.json scripts/apply-kouji.ts
+ * 使い方: pnpm apply:kouji
  */
 import { matchKoujiEntries, scrapeKouji } from './scrape-kouji';
 import {

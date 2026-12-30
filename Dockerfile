@@ -7,7 +7,8 @@ WORKDIR /app
 # ---- 依存関係インストール（キャッシュ活用） ----
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+# prepare（Git フックの登録）はコンテナ内では不要なうえ git が無く失敗するため、CI と同様にスクリプトを実行しない
+RUN pnpm install --frozen-lockfile --ignore-scripts
 
 # ---- 開発用（docker compose up はこのステージを使う。ソースはホットリロード用にマウントされる） ----
 FROM deps AS dev

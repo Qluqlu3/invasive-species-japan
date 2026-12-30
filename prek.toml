@@ -1,0 +1,63 @@
+# Git フックの設定（prek: https://prek.j178.dev/）
+# typos・zizmor は prek が専用環境に自動で用意するため、個別のインストールは不要。
+default_install_hook_types = ["pre-commit", "pre-push"]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "biome"
+name = "biome"
+language = "system"
+entry = "pnpm exec biome check --write --no-errors-on-unmatched"
+files = { glob = "**/*.{js,jsx,ts,tsx,json,css}" }
+stages = ["pre-commit"]
+stage_fixed = true
+
+[[repos.hooks]]
+id = "lint"
+name = "lint"
+language = "system"
+entry = "pnpm lint"
+pass_filenames = false
+always_run = true
+stages = ["pre-push"]
+priority = 100
+
+[[repos.hooks]]
+id = "typecheck"
+name = "typecheck"
+language = "system"
+entry = "pnpm typecheck"
+pass_filenames = false
+always_run = true
+stages = ["pre-push"]
+priority = 100
+
+[[repos.hooks]]
+id = "test"
+name = "test"
+language = "system"
+entry = "pnpm test"
+pass_filenames = false
+always_run = true
+stages = ["pre-push"]
+priority = 100
+
+[[repos]]
+repo = "https://github.com/crate-ci/typos"
+rev = "v1.53.0"
+
+[[repos.hooks]]
+id = "typos"
+# 既定の --write-changes は誤検出を黙って書き換えるため外し、検出だけにする
+args = ["--force-exclude"]
+stages = ["pre-commit"]
+
+[[repos]]
+repo = "https://github.com/zizmorcore/zizmor-pre-commit"
+rev = "v1.34.0"
+
+[[repos.hooks]]
+id = "zizmor"
+stages = ["pre-commit"]

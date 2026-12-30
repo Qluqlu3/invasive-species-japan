@@ -4,7 +4,7 @@
  * build:data（外部サイトへの再スクレイピング）を伴わずに
  * lookalikes-data.ts の更新だけを反映したい場合に使う。
  *
- * 使い方: npx ts-node --project tsconfig.scripts.json scripts/apply-lookalikes.ts
+ * 使い方: pnpm apply:lookalikes
  */
 import { LOOKALIKES } from './lookalikes-data';
 import {

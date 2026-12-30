@@ -1,0 +1,3 @@
+[files]
+# 学名・ラテン語の科名が大半を占めるデータは、英単語の綴り検査の対象にしない
+extend-exclude = ["data/", "scripts/lookalikes-data.ts", "pnpm-lock.yaml"]

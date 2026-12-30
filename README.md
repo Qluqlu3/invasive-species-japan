@@ -46,6 +46,22 @@ pnpm test:e2e     # E2Eテスト（Playwright、初回は npx playwright install
 
 E2Eテストは `pnpm build && pnpm start` でアプリを起動して実行します（`playwright.config.ts` が自動で行います）。
 
+## 開発ツール
+
+| 用途 | ツール |
+| ---- | ------ |
+| lint・整形 | [Biome](https://biomejs.dev/)（`pnpm lint` / `pnpm lint:fix`） |
+| Git フック | [prek](https://prek.j178.dev/)（設定は `prek.toml`。`pnpm install` 時に自動で有効になる） |
+| typo の検査 | [typos](https://github.com/crate-ci/typos)（除外設定は `_typos.toml`） |
+| GitHub Actions の検査 | [zizmor](https://docs.zizmor.sh/) |
+| データ収集スクリプトの実行 | [swc-node](https://github.com/swc-project/swc-node)（型検査は `pnpm typecheck` で行う） |
+
+typos と zizmor は prek が自動で用意します。手動で実行する場合:
+
+```bash
+pnpm exec prek run --all-files typos zizmor
+```
+
 ## ディレクトリ構成
 
 ```text
